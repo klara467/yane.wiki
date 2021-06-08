@@ -170,15 +170,92 @@ Pour attacher la console d'un conteneur à notre terminal local :
 
 L'utilisation de cette commande se limite à rattacher les entrées , sorties ,et/ou erreurs de notre terminal à un container en cours d’exécution .
 
-## 5 - Faire communiquer les conteneurs entre eux 
-
-***
+## Faire communiquer les conteneurs entre eux 
 
 Il est très important de savoir comment faire communiquer des conteneurs entre eux ( exemple d’utilisation : si l’on veut créer un serveur apache et sa base de donnée )
 
-Pour faire cela, il faut seulement utiliser l’option link lors d’un docker run :
+Pour faire cela, il faut seulement utiliser l’option `link parent:child` lors d’un docker run :
 
 ### Exemple : 
 ```
-root@ubuntu:~/Documents$
+root@ubuntu:~/Documents$  docker run -it --name parent ubuntu
+root@ubuntu:~/Documents$  docker run -it --name enfant --link parent:enfant ubuntu
+
 ```
+Il va permettre de créer une relation parent:enfant entre deux conteneurs.
+
+Maintenant que nous avons vu les commandes « de base » pour permettre aux conteneurs de bien fonctionner, il nous faut voir comment docker communique avec le réseau.
+
+## 5 - Docker et le réseau 
+
+
+***
+Nous allons d’abord voir les fonctionnalités réseau par défaut, puis celles qui peuvent être utile lors de support de TP. 
+
+Docker , par défaut, utilise NAT ( Network Address Translation ) pour se connecter au réseau.
+
+Le driver bridge est le plus utilisé, car il est le réseau installé automatiquement avec Docker. Docker, à son installation, va créer un réseau bridge ( nommé bridge ) connecté à l’interface réseau docker0. Ce bridge est rattaché à un couple de cartes virtuelles veth. Dans ce couple, une des cartes sera utilisée par le conteneur, l’autre sera rattachée au bridge. Netfilter va réaliser l’opération de source NAT afin que le conteneur docker puisse accéder au réseau au travers de l’hôte.
+
+On peut vérifier la connexion à docker0 avec : `$ ip addr show docker0`
+Mais si l’on désire, on peut créer facilement un autre bridge et y rattacher un conteneur.
+
+### Exemple : 
+
+
+Maintenant, nous allons voir certaines commandes plus ou moins utiles :
+
+`$ docker network create [OPTIONS] <NAME_NETWORK>` 
+
+Permet de créer un réseau ( sera surtout bridge car il n’a pas besoin d’une configuration spéciale )
+
+`$ docker network ls` 
+ 
+Permet de visualiser et lister les réseaux Docker
+
+`$ docker network inspect <NAME_NETWORK> ` 
+
+Permet de voir la configuration d’un réseau
+
+**Remarque :** Si on rattache les deux conteneurs dans le même réseau mon-net ils pourront communiquer ensemble et bénéficier d’un DNS fournit par Docker.
+
+`$ docker network connect <NETWORK_NAME> <CONTAINER_NAME>` 
+
+Pour connecter un conteneur à un réseau ( si le conteneur n’est pas déjà créé , utiliser l’argument --network en le créant )
+
+`$ docker network disconnet <NETWORK_NAME> <HOST_NAME>` 
+
+Pour déconnecter un conteneur d’un réseau
+
+`$ docker network rm <NETWORK_NAME> ` 
+
+Attention, il faut d’abord déconnecter ( ou supprimer ) tous les containers de ce réseau avant de pouvoir le supprimer
+
+Pour vérifier si les deux conteneurs peuvent communiquer entre eux, on va faire un ping :
+```
+```
+
+La couche réseau de Docker peut permettre, en fonction du driver utilisé , aux containers de communiquer entre eux et/ ou avec le monde extérieur, ou pas du tout. Il existe 5 drivers principaux : bridge, none, overlay, macvlan et host. 
+
+Pour faire simple :
+* Le driver bridge permet au containers de ne communiquer qu’entre eux, et de ne pas être accessible depuis l’extérieur ( cela peut être modifié via le mappage de port )
+* Le driver none n’autorise aucune communication interne et externe avec le conteneur. ( ce driver ne possède que l’interface réseau loopback )
+* Le driver host permet aux containers de communiquer entre eux et avec l’extérieur , de par le fait que ce réseau permet aux containers d’avoir la même interface que l’hôte.
+* Le driver overlay permet une mise en réseau distribuée entre plusieurs hôtes possédant le moteur Docker.
+et enfin ,
+* Le driver macvlan ( le plus efficace si on utilise des applications demandant à être connectées au réseau physique ) va permettre d’attribuer une adresse MAC aux containers , ce qui le « transforme » en périphérique physique sur notre réseau
+
+Malheureusement docker network gène le fonctionnement de yane. Pour éviter cela on va utiliser le type de réseau none.
+
+### Exemple :
+
+Pour créer un conteneur qui ne sera pas rattaché au pont docker0 : 
+
+`$ docker create -it --privileged --name host-b --net br0 alpine` 
+
+## 6 - Et maintenant ?
+
+***
+
+Pour un exemple complet d'une utilisation de Docker voir [ici](https://github.com/klara467/yane/wiki/Wiki-Enseignant-:-Exemples-avec-Docker). Pour une meilleure idée de notre utilisation de docker avec yane je vous invite à aller voir le fichier : ExempleDockerNamespace.md. Vous pourrez découvrir comment yane interconnecte un docker avec un namespace.
+
+Vous pouvez également aller voir le fichier ExempleDocker1.md pour un exemple d'un réseau plus complexe avec docker (Docker uniquement).
