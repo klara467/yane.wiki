@@ -201,8 +201,26 @@ Mais si l’on désire, on peut créer facilement un autre bridge et y rattacher
 
 ### Exemple : 
 
+Création d'un réseau de type bridge appelé monreseau :
+ 
+`$ docker network create --driver bridge monreseau` 
 
-Maintenant, nous allons voir certaines commandes plus ou moins utiles :
+Lister les réseaux pour voir qu'il aie bien été créé : 
+
+```root@ubuntu:~/Documents$ docker network ls
+NETWORK ID   NAME        DRIVER    SCOPE
+Z455DFC32669 monreseau   bridge    local
+[...]
+``` 
+
+Connecter deux conteneurs conteneur1 et conteneur2 au réseau : 
+
+`$ docker run -dit --name conteneur1 --network monreseau ubuntu` 
+`$ docker run -dit --name conteneur2 --network monreseau ubuntu`
+
+On peut aller voir dans la config réseau de monreseau pour vérifier que le conteneur soit bien relié à ce réseau .
+
+### Commandes réseau
 
 `$ docker network create [OPTIONS] <NAME_NETWORK>` 
 
@@ -215,6 +233,7 @@ Permet de visualiser et lister les réseaux Docker
 `$ docker network inspect <NAME_NETWORK> ` 
 
 Permet de voir la configuration d’un réseau
+
 
 **Remarque :** Si on rattache les deux conteneurs dans le même réseau mon-net ils pourront communiquer ensemble et bénéficier d’un DNS fournit par Docker.
 
@@ -230,9 +249,28 @@ Pour déconnecter un conteneur d’un réseau
 
 Attention, il faut d’abord déconnecter ( ou supprimer ) tous les containers de ce réseau avant de pouvoir le supprimer
 
-Pour vérifier si les deux conteneurs peuvent communiquer entre eux, on va faire un ping :
+
+On peut vérifier la connexion entre deux conteneurs reliés par le même réseau en faisant un ping entre eux deux. Prenons comme exemple notre réseau créé précédemment  :
+ 
+On doit d'abord aller regarder dans la configuration réseau les adresses IP des conteneurs puis pinger le conteneur 2.
 ```
+root@ubuntu:~/Documents$ docker network inspect monreseau
+[...]
+"Name": "conteneur1",
+[...]
+"IPv4Address": "172.21.0.2/16",
+[...]
+"Name": "conteneur",
+[...] 
+"IPv4Address": "172.21.0.3/16",
+[...]
+
+root@ubuntu:~/Documents$ docker exec conteneur1 ping -c 172.21.0.2
+PING 172.21.0.3 (172.21.0.3): 56 data bytes
+64 bytes from 172.21.0.3: seq=0 ttl=64 time=0.101 ms
 ```
+Ca marche ! 
+Nous venons donc d'apprendre comme connecter des conteneurs à un réseau. Voyons maintenant les différents moyens de faire communiquer les conteneurs.
 
 La couche réseau de Docker peut permettre, en fonction du driver utilisé , aux containers de communiquer entre eux et/ ou avec le monde extérieur, ou pas du tout. Il existe 5 drivers principaux : bridge, none, overlay, macvlan et host. 
 
