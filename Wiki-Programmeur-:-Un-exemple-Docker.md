@@ -98,10 +98,12 @@ La stationC appartient déjà au réseau 192.168.1.0/24 mais pas à 192.168.2.0/
 ***
 
 * Stations d'extrémitées X du sous réseau 192.168.1.0/24 :
-```                $ docker exec stationX ip route add 192.168.2.0/24 via 192.168.1.30
+```     
+           $ docker exec stationX ip route add 192.168.2.0/24 via 192.168.1.30
 ```
 * Stations d'extrémitées X du sous réseau 192.168.2.0/24 :
-```                $ docker exec stationX ip route add 192.168.1.0/24 via 192.168.2.10
+```            
+    $ docker exec stationX ip route add 192.168.1.0/24 via 192.168.2.10
 ```
 
 ## Qu'est-ce que yane réutilise de cet exemple pour intégrer Docker ?
