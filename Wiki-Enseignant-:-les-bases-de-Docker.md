@@ -1,0 +1,1 @@
+Yane permet d'utiliser plusieurs technologies de virtualisation. Docker permet de virtualiser facilement différents systèmes d'exploitation. L'avantage et la différence de Docker par rapport aux namespaces est de pouvoir virtualiser l'hôte et ainsi de séparer l'intégralité du système de fichiers.
