@@ -225,8 +225,6 @@ consoles:
 **Pour aller plus loin :** 
 Il existe actuellement 2 modes de consoles : `tmux` et `xterm`. Vous pouvez obtenir plus d'aide sur le fonctionnement de ces programmes : [tmux](https://github.com/tmux/tmux/wiki), [xterm](https://wiki.archlinux.org/title/Xterm).
 
-Si vous voulez ajouter d'autres modes de console je vous invite à regarder le [manuel console programmeur](https://github.com/Manu-31/yane/wiki).
-
 
 ## Les services
 
