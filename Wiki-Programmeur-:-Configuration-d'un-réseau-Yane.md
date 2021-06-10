@@ -5,7 +5,7 @@ yane utilise les fichiers `yaml` pour décrire un réseau. La syntaxe est donc s
 ***
 
 On décrit un réseau avec les lignes suivantes :
-```
+```yaml
 network :
   name: toto
   version: 1.0
@@ -15,21 +15,24 @@ On fait rentrer les items `name` et `version` dans la valeur de network. Ici not
 ## Les hôtes
 
 ***
+
+Pour avoir un réseau fonctionnel, il nous faut ajouter des hôtes à ce réseau.
+
 La liste des hôtes est introduite par la ligne suivante
-```
-  hosts :
+```yaml
+  host:
 ```
 
 Puis chaque hôte est défini par une entrée telle que :
-```
+```yaml
     -
       name: m1
-      mode: netns
+      mode: docker | netns
       image: default
       files: as1/etc:/etc
 
 ```
-Les deux premiers champs sont obligatoires : le champ `name` donne bien sûr le nom de l'hôte, le `mode  précise l'outil de virtualisation qui est utilisé.
+Les deux premiers champs sont obligatoires : le champ `name` donne bien sûr le nom de l'hôte, le `mode  précise l'outil de virtualisation qui est utilisé, soit docker ou netns.
 
 Le champ image n'est valable que pour les docker ( `mode:` docker implique `image:` ). Il permet de préciser une variante du système. Une image par défaut peut être utilisée avec `image: default` (image Alpine).
 
@@ -39,13 +42,13 @@ Le champ `files` permet de définir un ensemble de fichiers et / ou de répertoi
 
 Dans un réseau, des hôtes, c'est bien, mais avec des liens, c'est mieux ! Ils sont définis avec la syntaxe suivante : 
 
- ```
+ ```yaml
  links :
 ```
 
 Puis chaque lien est décrit ainsi :
 
-```
+```yaml
     - host-a:v0:192.168.10.10/24!host-b:v0:192.168.10.4/24
 ```
 
@@ -61,7 +64,7 @@ Notons que les liens peuvent également être décrits dans les ponts (voir la d
 
 Un pont permet de relier plusieurs interfaces. Ils sont mis en œuvre au travers des outils Linux de gestion des ponts. On pourra donc utiliser toutes les fonctionnalités liées à ces outils.
 Un pont est décrit de la façon suivante
-```
+```yaml
   bridges :
     -
       name: jeff
@@ -73,20 +76,18 @@ La variable `name` est évidemment le nom du pont.
 `interfaces` permet de lister les hôtes reliées au pont. Les interfaces correspondantes sur le pont sont créées automatiquement. Cette variable est composée d'une liste, séparée par des `!` d'interfaces sous la forme `h:i[:a]` (avec la même syntaxe qu'une variable de type link).
 
 ## Les interfaces
-
-## Les interfaces
 On peut réussir à configurer simplement des interfaces réseaux, avec la syntaxe suivante :
-```
+```yaml
 ethernets:
 ```
 Voici un exemple pour que l’interface eth0 puisse obtenir une adresse par DHCP :
-```
+```yaml
 	eth0:  
 		dhcp4: true
 ```
 On peut aussi connecter plusieurs interfaces grâce au DHCP. Il suffit de spécifier une métrique pour les routes connectées par DHCP, pour s’assurer qu’une certaine route sera choisie plutôt qu’une autre.
 On peut aussi configurer une adresse IP statique :
-```
+```yaml
 ethernets:
 	eth0:
 		addresses:
@@ -107,10 +108,10 @@ Les options de configurations les plus courantes pour le réseau sont :
 | dhcp4 | Définir l'utilisation de DHCP pour IPv4 ( true ou false ) |
 | dhcp6 | Définir l'utilisation de DHCP pour IPv6 ( true ou false ) |
 
-##La connexion réseau
+## La connexion réseau
 
 Il est possible de se connecter à un réseau sans-fils ouvert ( à condition qu’il ne soit pas sécurisé par un mot de passe ) en spécifiant le point d’accès :
-```
+```yaml
 wifis:
 	wl0:
 		access-points:
@@ -130,14 +131,13 @@ Dans le fichier yane.yml vous pouvez décrire la vue que vous désirez de faç
 
 **Rappel :** les tabulations dans ce fichier doivent se faire par des espaces , mais ne pas être oubliées pour autant !
 
-```
+```yaml
 consoles:
   - all
 ```
 
 Cette syntaxe permet d'obtenir un terminal pour chaque machine.
-```
-
+```yaml
 consoles:
   -
     host: __HOST-NAME__
@@ -145,7 +145,7 @@ consoles:
 ```
 
 Grâce au mode `xterm` vous pouvez choisir d'afficher qu'un nombre limité de terminaux.
-```
+```yaml
 consoles:
   -
     host: __HOST-NAME__
@@ -154,13 +154,13 @@ consoles:
 
 ```
 Avec le mode `tmux` vous pouvez choisir de regrouper certain terminaux en session.
-```
+```yaml
 host 
 ```
 
-Cette balise doit être suivi du nom d'un hôte décrit sous la balise `hosts`. Si ce nom ne correspond aucun hôte votre terminal ne s'affichera pas.
+Cette balise doit être suivi du nom d'un hôte décrit sous la balise `host`. Si ce nom ne correspond aucun hôte votre terminal ne s'affichera pas.
 
-```
+```yaml
 mode
 ```
 
@@ -171,15 +171,15 @@ Cette balise doit être suivi du nom d'un mode de console. Voici une liste exhau
 
 Vous pouvez rajouter des modes de consoles.
 
-```
-session
+```yaml
+session:
 ```
 
 Cette balise n'est pertinente que pour les consoles de type `tmux`. En effet `tmux` utilise la notion de session pour regrouper différent panneaux. Vous pouvez grâce à cette balise définir des groupes de terminaux. Et ainsi trier vos terminaux pour un meilleur lisibilité.
 
 **Par exemple :** vous pouvez réunir sous une même session `tmux` toutes les consoles des routeurs de votre réseau et sur une autre session toutes les machines d'extrémités. Pour cela il vous suffit de donner le même nom de session aux hôtes concernés.
 
-```
+```yaml
 -all
 ```
 
@@ -187,7 +187,7 @@ Pour obtenir rapidement un terminal pour chaque machine vous pouvez utiliser le 
 **Exemples**
 * 2 sessions tmux :  `routers` et `users` :
 
-```
+```yaml
 consoles:
 -
     host: r1
@@ -208,7 +208,7 @@ consoles:
 ```
 * Vous pouvez mixer xterm et tmux :
 
-```
+```yaml
 
 consoles:
   -
@@ -235,18 +235,18 @@ Un exemple d'utilisation de services peut être observé [ici](https://github.c
 
 * `name`
       permet de donner un nom à votre service. Par exemple : 
-```
+```yaml
       name: my_dnsmasq_server
 ```
 
 * `type`
       désigne le nom d'un module service. Pour le moment il n'existe que le module dnsmasq. Par exemple :
-```
+```yaml
       type: dnsmasq
 ```
 * `config`
       Votre service aura probablement besoin de fichiers de configuration. À vous de les fournir selon votre besoin puis d'indiquer leurs emplacements via ce paramètre. La syntaxe est la suivante :
-```
+```yaml
       config: <src>!<dest>
 ```
 
@@ -257,13 +257,13 @@ Maintenant que votre service est spécifié vous devez encore paramétrer ses di
 Quel que soit le service ajouté à votre réseau celui-ci agira comme une passerelle sur les hôtes relié à votre serveur. Celui-ci sera alors directement relié à votre machine et donc potentiellement à internet. Cette fonctionnalité va donc altérer vos paramètres `nat`.
 
 **Important :** Vous devez fournir une adresse IP au service si vous voulez que celui fonctionne :
-```
+```yaml
 bridges:
   interfaces: dhcpserver:v0:192.168.5.1/24! ...
 ```
 
 ### Exemple de syntaxe
-``` 
+``` yaml
 services:
   -
     name: dhcpserver
