@@ -15,6 +15,7 @@ Cet exemple explique comment Docker peut permettre la mise en place d'un réseau
 
 ***
 
+![](https://github.com/klara467/yane/blob/master/wiki_img/reseau_simple_1.jpg)
 Sous réseau br0 : 192.168.1.0/24
 | Stations | A | B | C |
 | -------- | - | - | - |
