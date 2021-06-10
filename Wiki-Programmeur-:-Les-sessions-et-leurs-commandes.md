@@ -103,6 +103,3 @@ $ yane -s <SESSION-ID> -c <HOST_NAME>
 ***
 
 L'identifiant de session est stocké dans la variable `SESSION_ID` . Cette variable est globale. Elle est donc accessible dans tous les modules, toutes les fonctions de yane. Cette variable est définie dans le fichier yane
-
-
-## Exemple concret de création d’une session :
