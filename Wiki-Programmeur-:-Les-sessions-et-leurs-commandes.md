@@ -29,6 +29,12 @@ En supposant que votre répertoire courant possède un fichier yane.yml, vous po
 $ yane
 ```
 
+Il est aussi possible, mais conseillé seulement lorsqu’on sait bien réaliser des fichiers de configurations, de pouvoir lancer une session sur un fichier personnel avec :
+
+```
+$ yane -f <FILE_NAME>
+```
+
 Supposons le réseau suivant : yane.yml. Lorsque que l'on lance yane avec la commande `$ yane`, l'identifiant de session sera choisi par yane. Ce choix n'est pas aléatoire. C'est en réalité le Pid du processus résultant de la commande `$ yane`. Cela impose par défaut l'unicité de l'identifiant.
 
 Cependant pour diverses raisons (esthétiques, pratiques) vous pourriez avoir besoin de définir l'identifiant vous même. Cela est réalisable grâce à l'option `-s`. 
@@ -45,6 +51,13 @@ Nous souhaitons maintenant avoir accès à la console `host-a` de la session 1
 L'option `-c <HOST_NAME>` permet l'ouverture d'une console sur un hôte. 
 
 Il nous suffit alors de la combiner avec l'option `-s <SESSION_ID>` :  `$ yane -s 1234 -c host-a` .
+
+
+Le terminal peut être mis sur une fenêtre sur un hôte avec :
+
+```
+$ yane -s <SESSION_ID> -w
+```
 
 On peut aussi avoir intérêt à vouloir connaître les logs lors du lancement de yane, ils sont disponibles grâce à l’option :
 
