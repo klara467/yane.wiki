@@ -133,3 +133,21 @@ Cette dernière fonction est appelé juste après le boot des hôtes donc de vot
 Pour illustrer la structure des services dans yane rien de mieux qu'un schéma : 
 ### Pourquoi un service ne peut pas avoir de console au démarrage de yane ?
 Les consoles sont construites à partir de la variable `console_mode`. Celle-ci est construite dans le module yaml qui n'y ajoute pas les services. Cette fonctionnalité est pourtant réalisable. Il faudrait adapter le module yaml... Dans une autre version !
+
+***
+
+Lors du lancement d'une simulation, un certain nombre d'opérations sont exécutées par `yane`. Il est important de comprendre l'ordre
+
+## Lecture de la configuration
+
+La configuration de yane (et du réseau et des hôtes) est construite en fonction des sources suivantes, lues dans cet ordre. Lorsqu'un paramètre est défini dans plusieurs sources, c'est la dernière qui l'emporte :
+    • le fichier de configuration général
+    • le fichier `yane.yml` du répertoire courant
+    • les options de la ligne de commande.
+
+## Analyse du contenu de chaque source
+
+Pour chaque source, le contenu est analysé dans l'ordre suivant. Cet ordre est important, en particulier pour l'utilisation des macros dans la définition des variables.
+    • la section `yane` qui décrit les paramètres principaux du simulateur ;
+    • la section `network` qui décrit le réseau dans sa globalité ;
+    • la section `hosts` qui liste les hôtes.
