@@ -30,9 +30,10 @@ Nous allons alors besoin de créer ces équipements dans notre fichier yane.yml 
 Pour ce faire nous devrons ajouter les sections suivantes :
 
 * la section `hosts`
-* la section `bridges` ( pour les switchs et le routeur )
+* la section `bridges` ( pour les switchs )
+* la section `links` ( pour le routeur )
 
-On pourra rajouter une section `consoles` et une section `dumpif` si on afficher les consoles de chaque ou certaines hôtes et/ou si on veut garder des traces de nos échanges protocolaires entre hôtes 
+On pourra rajouter une section `consoles` et une section `dumpif` si on souhaite modifier l'affichage des consoles de chaque ou certaines hôtes et/ou si on veut garder des traces de nos échanges protocolaires entre hôtes 
 
 
 Nous allons donc procéder à l’élaboration de notre fichier en plusieurs étapes :
@@ -40,51 +41,26 @@ Nous allons donc procéder à l’élaboration de notre fichier en plusieurs ét
 ### Création des hôtes
 
 
-```yaml
-hosts : 
-  - host-a :
-      name: host-a
-  - host-b :
-       name:host-b
-  - host-c :
-       name:host-c
-  - host-d :
-       name:host-d
-  - host-e :
-       name:host-e
-  - host-f :
-       name:host-f
-```
-
-Les hôtes `host-a` et `host-b` font partis du réseau 192.168.1.0/24 , les hôtes `host-c` et `host-d` du réseau 192.168.2.0/24 et les hôtes `host-e` et `host-f` le réseau 192.168.3.0/24. Dans l’exemple ils ont été laissé en mode par défaut (netns) mais on pourra choisir de mettre les modes que l’on désire.
+Les hôtes `host-a` et `host-b` font partis du réseau 192.168.1.0/24 , les hôtes `host-c` et `host-d` du réseau 192.168.2.0/24 et les hôtes `host-e` et `host-f` le réseau 192.168.3.0/24. Nous pouvons les laisser en mode par défaut (netns) mais on pourra choisir de mettre les modes que l’on désire. Il est mieux de donner un `name` pour chaque hôte.
 
 ### Création des switchs
 
 Ici, nous allons nous servir des noms donnés précédemment aux hôtes. Leurs adresses IP doivent correspondre au schéma du réseau.
 
-```yaml
-bridges :
- - switch1
-     interfaces: host-a:v0:192.168.1.1/24!host-b:v0:192.168.1.2/24 
- - switch2
-     interfaces: host-c:v0:192.168.2.1/24!host-d:v0:192.168.2.2/24 
- - switch3
-   interfaces: host-e:v0:192.168.3.1/24!host-f:v0:192.168.3.2/24 
-```
+Le switch numéro 1 sera relié aux hôtes ( il aura les `interfaces` ) suivants : 192.168.1.1/24 et 192.168.1.2/24 ( `host-a` et `host-b` ).
+
+De même pour les deux autres switch avec les hôtes de leur réseau .
+
+**Rappel :** switch 2 est dans le réseau 192.168.2.0/24 et le switch 3 le 192.168.3.0/24 .
 
 
 ### Création du routeur
 
-Comme le routeur permet de relier les switchs ensemble, il sera inscrit dans la section links :
-
-```yaml
-links :
- - switch1:v0:192.168.1.0/24!switch2:v0:192.168.2.0/24!switch3:v0:192.168.3.0/24 
-```
+Comme le routeur permet de relier les switchs ensemble, il sera inscrit dans la section links. Il reliera les trois switch ensemble.
 
 ### Section consoles
 
-Dans notre exemple, on choisit d’ouvrir la console seulement de 1 des hôtes par réseau, mais on aurait pu laisser l’ouverture de toutes les consoles sans problème. Voici la section écrite :
+Si vous voulez n'ouvrir qu'une console par réseau, vous pouvez. Pas besoin d'ouvrir tous les consoles ! Ici, comme il n'y en a pas beaucoup cela ne pose pas vraiment de problème , mais si vous vous retrouvez avec 40 hôtes ce n'est pas la même histoire ! Voici la section `consoles` écrite :
 
 ```yaml
 consoles :
@@ -98,9 +74,6 @@ consoles :
     host : host-e
     mode : xterm
 ```
-
-
-Vous pouvez voir [ici](https://github.com/klara467/yane/blob/master/examples/tp-1/yane.yml) le fichier de configuration `yane.yml` utilisé comme exemple.
 
 
 ## 2. Manipulation du réseau
