@@ -15,7 +15,7 @@ Montez le réseau suivant sous Yane :
 
 Ici, chaque switch des trois réseaux sont reliés au routeur principal, qui permet de relier tous les réseaux entre eux.
 Chaque switch de chaque réseau possède deux hôtes, reliés tous deux au switch.
-Le ré
+Il y a trois réseaux distincts : `192.168.1.0`, `192.168.2.0` et `192.168.3.0` . 
 
 Sur notre réseau nous pouvons observer 3 équipements distincts : 
 
